@@ -45,3 +45,37 @@ supported here. Measured 60 rAF samples at 390x844 on the software rasteriser: m
 87.9 ms, median 83.3, p95 100.1, max 100.1, 11.4 fps. That is SwiftShader, a floor rather
 than a phone number, and it has to be printed beside any motion sample taken on this
 machine instead of being presented as the page's speed.
+
+## The pause contract, and the two flags behind it
+
+`paused` and `userPaused` are separate on purpose. Coupling them silently invalidates every
+frame-counted number in this record.
+
+| flag | owned by | freezes the clock | stops the wave simulation |
+| --- | --- | --- | --- |
+| `userPaused` | the Pause water button only | yes | yes |
+| `paused` | `freeze()` / `release()` only | yes | no |
+
+- `freeze(v)` pins `t` so the camera and the boat hold still while the field keeps
+  evolving. This is the state the frame-counted tap test measures in, so the field must
+  move while the camera does not.
+- `det(t, steps)` zeroes `h0/h1/h2/ag`, runs a fixed number of simulation steps at `t`,
+  renders once and detaches the animation loop. It is the deterministic single frame used
+  for repeat statistics, and it is not a sample of the look.
+- The Pause water button sets both flags, because a pause that leaves the sea moving is a
+  control that lies: the label flips, the glyph changes and the clock stops, and the water
+  carries on at about six tenths of its running rate. That was a real defect, found by
+  driving the button.
+
+Proof, 412x915, two frames 2 s apart, mean absolute difference and share of pixels moving
+more than 12 levels:
+
+| arm | mean abs | pixels > 12 levels |
+| --- | --- | --- |
+| running | 16.35 | 38.05% |
+| 10 s after the pause click | 0.00 | 0.00% |
+| after resuming | 7.85 | 15.58% |
+| `freeze(8)` with `?test=1` (camera held, field live) | 20.07 | 35.51% |
+
+The running arm is the control: without it, a zero in the paused arm would not show that
+the test can see motion at all.
