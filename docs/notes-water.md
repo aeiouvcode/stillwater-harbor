@@ -30,3 +30,18 @@ matched the area (10.39% lit, 0/26 foam windows repeating) and was still rejecte
 the grid broken by a mask, the remaining contours read as marbled swirls with visible
 interiors, closer to oil on water than to spray. Foam has no interior structure. The idea
 is retired with its numbers rather than retried at a gentler warp.
+
+## Two things this record exists to stop
+
+A frozen frame from `det()` is a valid sample for a repeat statistic and NOT a sample of
+the look. 600 steps from a zeroed field at a single `t` is a state no player ever sees: on
+a frozen frame the foam reads as a white cut-out pasted under the hull, where live frames
+show a V of broken trailing foam. Judge the look on live frames; judge the pattern on
+frozen ones. The warp-plus-mask foam variant was rejected on a live frame, which is the
+right instrument for that question.
+
+The frame budget on this rig is about 88 ms, so no motion sample shorter than that can be
+supported here. Measured 60 rAF samples at 390x844 on the software rasteriser: mean
+87.9 ms, median 83.3, p95 100.1, max 100.1, 11.4 fps. That is SwiftShader, a floor rather
+than a phone number, and it has to be printed beside any motion sample taken on this
+machine instead of being presented as the page's speed.
