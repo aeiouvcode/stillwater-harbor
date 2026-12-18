@@ -176,3 +176,19 @@ The ceiling is twice the boat's level (about 5.8-6.3 by these numbers). The spac
 the first rapid tap reaches 6.82, marginally over, and the sampling here is coarse - headless renders at
 about 5 fps, so a tap lands between frames and the peak is read a frame late. The critic's instrument
 should decide whether that is inside the line; if it is not, the divisor 3.7 is the knob.
+
+## A tap while paused resumes (2026-12-18)
+
+A tap while paused was silent: the pause register flattens normals to 7 per cent and takes foam to zero, so
+a ripple created while paused cannot be seen - and the pill says "PAUSED - TAP TO RESUME", so the player
+taps the water and gets neither the resume the copy promised nor the ripple the previous tag promised.
+
+The rule is now one rule: while paused, a tap anywhere on the canvas resumes; while playing, a tap ripples.
+The pause button stays as the visible affordance but is no longer the only hit target. Both paths go
+through one `setPaused(v)`, so the button, the tap, the pill text, the aria-label and the body class cannot
+drift apart.
+
+Verified with real CDP input at 412x915 DPR 2, no ?test=1: pause by clicking the button (pill reads
+PAUSED - TAP TO RESUME, body.paused true), tap the water at (206,700) -> body.paused false and the pill
+back to the live copy, then tap again while playing -> still playing, so the ripple path is untouched.
+Zero console exceptions.
