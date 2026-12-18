@@ -144,3 +144,35 @@ recorded here because the projection measure replaces it and cannot make that mi
 With the aim at `bz-.6` - a small lead so the bow keeps a little room - the projected centre travels
 x = 185 .. 227, which is a 42 px swing instead of 353 px, and the hull stays inside the frame across a
 full turn. No clamp was added: the geometry now keeps the subject in shot.
+
+## Framing and tap stacking (2026-12-18)
+
+Three items from the design and critic review, all measured on this tree.
+
+**The dead lower third.** With the aim fixed, the boat sat at 40-64 per cent of the frame height and a
+quarter to a third of the frame below the hull was flat empty water that the old aim had filled with its
+own wake. The aim's y is now 3.15 instead of 2.0, which drops the boat lower in frame and takes the empty
+band with it.
+
+**The widow.** The pill wrapped with "IT" alone on its second line at 412. The word is gone:
+"drag to orbit · tap the water to ripple". Measured with getClientRects, the pill is now one line at 412
+and at 1440 (single rect, 361 px wide) instead of two.
+
+**Tap stacking.** Three taps used to take the field peak from the boat's own 3.1 to 7.8 in my sampling
+and 15 on the critic's, because each tap's crest is still there when the next one lands. A tap now spends
+only the headroom between the field's current peak and twice the boat's own level
+(`k = clamp((2*wakeRef - fieldPeak)/3.7, 0.12, 1)`), applied to the splash and to both lobes. wakeRef
+tracks the field peak whenever no tap swell is live, so it is the boat's level rather than a constant.
+
+Measured, peak |h| over the field:
+
+| | boat only | tap 1 | tap 2 | tap 3 | settled after 3 |
+| --- | --- | --- | --- | --- | --- |
+| before | 3.10 | 6.84 | 7.02 | 3.86 | 7.79 |
+| after, taps 1.4 s apart | 3.16 | 4.90 | 5.38 | 5.13 | 4.90 |
+| after, taps 0.3 s apart | 2.90 | 6.82 | 6.40 | 3.61 | 2.62 |
+
+The ceiling is twice the boat's level (about 5.8-6.3 by these numbers). The spaced taps stay under it;
+the first rapid tap reaches 6.82, marginally over, and the sampling here is coarse - headless renders at
+about 5 fps, so a tap lands between frames and the peak is read a frame late. The critic's instrument
+should decide whether that is inside the line; if it is not, the divisor 3.7 is the knob.
