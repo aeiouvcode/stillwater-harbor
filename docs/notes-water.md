@@ -79,3 +79,51 @@ more than 12 levels:
 
 The running arm is the control: without it, a zero in the paused arm would not show that
 the test can see motion at all.
+
+## Pause: the scene carries the state (2026-12-18)
+
+The critic measured that a still frame could not tell this page's paused scene from its moving one:
+water region x20-370 y520-700, paused texture energy 5.35 sat inside the live distribution (calm live
+frames 3.72 and 4.30) and its sd was higher, because the pause froze the surface mid-chop without
+changing what the surface looked like. The pill was carrying the whole state.
+
+So the paused state now has its own register, and none of it touches the composition:
+
+- surface normals flatten toward vertical (fl = 1 - pauseAmt*0.93), so the water goes glassy rather
+  than merely stopping; the relief also settles (pos.y *= 1 - pauseAmt*0.55)
+- the foam attribute goes to zero instead of freezing mid-shape
+- the reflection band loses its broken edges (mix(columns*shards, 1, uPause*0.92)) and dims by 30%
+- pauseAmt eases in at 0.12 per frame (~0.4 s), so it reads as a change of register, not a cut
+
+Measured, deterministic, pose-matched. ?test=1 gained pause(v), step(n) and field() so the paused and
+live frames are rendered from the same t and the same heightfield. Region x20-370 y520-700, texture
+energy = mean |luminance gradient| per 2 px step:
+
+| t | live | paused | base tree paused (control) |
+| --- | --- | --- | --- |
+| 4 | 6.08 | 1.12 | 6.08 (identical frame) |
+| 6 | 5.75 | 1.05 | 5.75 (identical frame) |
+| 8 | 4.93 | 1.10 | 4.93 (identical frame) |
+| 10 | 4.50 | 1.14 | 4.50 (identical frame) |
+
+The control is the same instrument on the previous tree: paused and live frames there are the same
+pixels (0 changed in the region at every t), which is what makes the drop on this tree a property of the
+fix rather than of the moment. The acceptance test was written as "paused under 2.5 while live calm
+frames sit at or above 3.7"; this tree reads 1.05-1.14 against 4.50-6.08.
+
+## Ripple: each tap carries its own shape (2026-12-18)
+
+The front read as a radially symmetric ring - a drop in a still tank. A tap now draws its own disturbance:
+a local current direction from a slow spatial field (currentAngle), an elliptical metric rotated to it,
+amplitude and phase modulated by the same value-noise family the foam uses, a crest behind the splash and
+a shoulder ahead, plus a per-tap low-frequency speed field (speedMod) that makes the front travel at
+slightly different speeds across the water it crosses. Ring energy is held at 0.87-0.96 of the previous
+build's over three taps (2265 / 2722 / 2528 against 2617), so the disturbance is re-shaped rather than
+made louder.
+
+Measured. Three taps at the same cell from an identical starting state, 22 sim steps each, with a
+no-tap control at the same age subtracted so the boat's own wake is not in the difference. The previous
+tree produces three byte-identical fields (mean radius difference 0.00 cells); this tree produces three
+different ones (1.22, 1.77, 2.22 cells). What is NOT yet shown is that the leading front has stopped
+being a ring: the radial symmetry of the crest did not move on this instrument, so that question is open
+and is the critic's to judge from frames.
