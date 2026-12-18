@@ -192,3 +192,19 @@ Verified with real CDP input at 412x915 DPR 2, no ?test=1: pause by clicking the
 PAUSED - TAP TO RESUME, body.paused true), tap the water at (206,700) -> body.paused false and the pill
 back to the live copy, then tap again while playing -> still playing, so the ripple path is untouched.
 Zero console exceptions.
+
+### The paused tap resumes and keeps its swell
+
+The critic measured that a paused tap is not invisible but muted: the field moves 10.87 (more than the 8.4 a
+live field moves) and 6.1 per cent of pixels change, widening and brightening the amber band around the
+hull - the page computes the tap in full and then renders it at 45 per cent height, no foam, 7 per cent
+normals. So a paused tap already answered with a real swell while the pill promised resume, which is worse
+than silence.
+
+The fix is one behaviour, not two: the tap resumes AND the swell it just deposited stays in the field.
+`setPaused(false)` runs, then the same raycast and the same disturb run as a live tap. A fix that resumed
+and swallowed the deposit would have deleted the only visible response a paused tap had.
+
+Verified at 412x915 DPR 2 with real CDP input: paused (body.paused true, pill PAUSED - TAP TO RESUME),
+tap the water -> body.paused false, pill back to the live copy, and the field moved 1.179 at the tap
+moment, so the deposit is carried rather than discarded.
