@@ -127,3 +127,20 @@ tree produces three byte-identical fields (mean radius difference 0.00 cells); t
 different ones (1.22, 1.77, 2.22 cells). What is NOT yet shown is that the leading front has stopped
 being a ring: the radial symmetry of the crest did not move on this instrument, so that question is open
 and is the critic's to judge from frames.
+
+## Orbit: the camera aimed five units behind its subject (2026-12-18)
+
+`camera.lookAt(bx, 2.0, bz-5.0)` orbits the boat's position on a 34-unit radius while aiming five units
+behind it, so the boat is off-centre by construction and swings across the frame as yaw turns. Measured by
+projecting `boat.position` through the camera at seven points of a full turn (412x915, drags of 260 px =
+1.56 rad), the boat's projected centre travelled x = 24 .. 377 in a 412-wide frame - clipped at both
+extremes, since the hull renders about 300 px wide.
+
+The first instrument for this was a colour detector looking for red hull pixels, and it reported "no hull
+at all" on a frame that plainly had a centred boat in it: the hull is dark enough at some yaw angles to
+fall under the detector's threshold. That was an instrument failure reported as a finding, and it is
+recorded here because the projection measure replaces it and cannot make that mistake.
+
+With the aim at `bz-.6` - a small lead so the bow keeps a little room - the projected centre travels
+x = 185 .. 227, which is a 42 px swing instead of 353 px, and the hull stays inside the frame across a
+full turn. No clamp was added: the geometry now keeps the subject in shot.
